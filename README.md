@@ -1,7 +1,14 @@
 ---
+created:
+modified:
+author: ["Jeffrey Carpenter", "jeff@479831.xyz"]
 ---
 
 # dir-index
+
+## related projects
+
+- [openwrt-builder](https://github.com/i8degrees/openwrt-builder.git)
 
 ## usage
 
