@@ -1,0 +1,51 @@
+---
+---
+
+# dir-index
+
+## usage
+
+```shell
+# This step is optional only if the network already exists
+docker network create nginx-proxy
+# compile our Dockerfile into a container that we can run
+compose build
+# Run the container!
+compose up -d
+```
+
+```shell
+# Check for errors
+compose logs
+```
+
+```shell
+# Verify whether or not the dir-index is live
+curl -Lv http://localhost:8099/
+```
+
+The first few lines of HTML should look something like this:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Index of /</title>
+<style>/* dir-index.css:jeff */
+```
+
+Check the response headers by executing 
+`curl -I http://localhost:8099/snapshots/targets/bcm53xx/generic/`. The output
+should produce something like the following: 
+
+```shell
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sat, 26 Dec 2026 08:03:07 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 4969
+Connection: keep-alive
+X-Cache-Status: HIT
+```
+
