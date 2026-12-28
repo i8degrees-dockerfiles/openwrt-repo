@@ -2,6 +2,9 @@
 
 FROM debian:13-slim
 
+ENV \
+  DIR_INDEX_DEBUG=1
+
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         curl \
