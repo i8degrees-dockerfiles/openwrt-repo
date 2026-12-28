@@ -56,3 +56,29 @@ Connection: keep-alive
 X-Cache-Status: HIT
 ```
 
+### disable cache
+
+#### run-time cache toggle
+
+Two simple methods for turning the proxy cache off that
+work at run-time -- this is perfect for development.
+
+```shell
+curl -H "X-NoCache: 1" http://localhost:8099/
+```
+
+Or by passing a query parameter `nocache=1`:
+
+```shell
+http://localhost:8099/?nocache=1
+```
+
+#### permanent cache toggle
+
+*WIP* If one needs to turn the proxy caching off at the server
+level (`nginx` daemon), you can do something like this:
+
+```shell
+# /etc/nginx/conf.d/cache_off.conf
+```
+
