@@ -35,25 +35,50 @@ PUBLIC_KEY_PATH = "/srv/www/openwrt/www/public-key.pem"
 # The absolute path to the associated CSS for decorating the HTML output of
 # this script.
 CSS_ABS_PATH = "/srv/www/openwrt/www/assets/css/dir-index.css"
-
+CSS_MAIN_PATH = "/srv/www/nomlib/www/assets/css/main.css"
+CSS_INLINE_FILE = "/assets/css/dir-index.css"
+CSS_INLINE_MAIN = "https://nomlib.479831.xyz/assets/css/main.css"
 PAGE_CACHE: dict[tuple[str, float], bytes] = {}
 MAX_CACHE_ENTRIES = 256
 
-CSS = ""
-try:
-    CSS = Path(f"{CSS_ABS_PATH}").read_text(encoding="utf-8")
-except FileNotFoundError:
-    print(f"Failed to locate file at {CSS_ABS_PATH}")
-except PermissionError:
-    print(f"File access was denied: {CSS_ABS_PATH}")
-except IsADirectoryError:
-    print(f"Failed to locate file at {CSS_ABS_PATH} -- this is a directory")
-except UnicodeDecodeError as e:
-    print(f"Failed to read file; encoding error in {CSS_ABS_PATH}: {e}")
-except OSError as e:
+# The default is to use this inline style sheet -- this only is used when
+# a file in the CSS_ABS_PATH var is not found.
+CSS = """
+body { font-family: sans-serif; color: #333; max-width: 1250px; margin: 20px auto; padding: 0 15px; }
+h1 { font-size: 1.5em; border-bottom: 1px solid #ccc; padding-bottom: 8px; }
+h1 a { text-decoration: none; color: #0066cc; }
+h2 { font-size: 1.2em; margin-top: 24px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 0.9em; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+th { background: #f8f8f8; font-weight: bold; }
+tr:hover { background: #f4f8ff; }
+a { color: #0066cc; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono { font-family: monospace; font-size: 0.9em; color: #555; word-break: break-all; }
+.device { font-weight: 600; color: #222; }
+.badge { display: inline-block; background: #eef3f8; color: #335; font-size: 0.8em; padding: 1px 6px; border-radius: 3px; }
+.sig-box { padding: 8px 12px; border-radius: 4px; margin-bottom: 18px; font-size: 0.9em; border: 1px solid #ddd; }
+.sig-valid { background: #eef9f0; border-color: #b7e1c1; color: #1b5e20; }
+.sig-invalid { background: #fdf0f0; border-color: #f5c2c2; color: #b71c1c; }
+.sig-unknown { background: #fff9e6; border-color: #ffe082; color: #795548; }
+.note { font-style: italic; color: #555; margin-bottom: 12px; }
+"""
+
+#CSS = ""
+#try:
+#    CSS = Path(f"{CSS_ABS_PATH}").read_text(encoding="utf-8")
+#except FileNotFoundError:
+#    print(f"Failed to locate file at {CSS_ABS_PATH}")
+#except PermissionError:
+#    print(f"File access was denied: {CSS_ABS_PATH}")
+#except IsADirectoryError:
+#    print(f"Failed to locate file at {CSS_ABS_PATH} -- this is a directory")
+#except UnicodeDecodeError as e:
+#    print(f"Failed to read file; encoding error in {CSS_ABS_PATH}: {e}")
+#except OSError as e:
     # Catches remaining OS-level errors (e.g., NotADirectoryError, 
     # I/O errors, broken symlinks)
-    print(f"Filesystem error reading {CSS_ABS_PATH}: {e}")
+#    print(f"Filesystem error reading {CSS_ABS_PATH}: {e}")
 
 IMG_RE = re.compile(r"^(openwrt-[\d.]+-[^-]+-[^-]+-)(.+)$")
 
@@ -161,14 +186,18 @@ def parse_sha256sums(target_dir: str) -> dict[str, str]:
     return checksums
 
 def parse_profiles(target_dir: str) -> dict[str, tuple[str, str]]:
-    profiles_file = os.path.join(target_dir, "profiles.json")
+    platform_dir = f"{target_dir}"
+    profiles_file = f"{platform_dir}/profiles.json" #, f"{platform_dir}/profiles.json")
+    print(f"DEBUG: {profiles_file}")
     file_meta = {}
     if not os.path.isfile(profiles_file):
+        print(f"DEBUG: Failed to find {profiles_file}.")
         return file_meta
 
     try:
         with open(profiles_file, "r", encoding="utf-8") as f:
             data = json.load(f)
+            #print(f"DEBUG: data={data}")
     except (OSError, json.JSONDecodeError):
         return file_meta
 
@@ -179,10 +208,13 @@ def parse_profiles(target_dir: str) -> dict[str, tuple[str, str]]:
                 titles.append(t["title"])
             else:
                 label = f"{t.get('vendor', '')} {t.get('model', '')} {t.get('variant', '')}".strip()
+                target_model = f"{t.get('target', '')} {t.get('version_number', '')} {t.get('variant', '')}".strip()
                 if label:
                     titles.append(label)
+        
         device_label = " / ".join(titles)
-
+        #device_target = " / ".join(target_model)
+        print(f"DEBUG: device_label={device_label}")
         for img in profile.get("images", []):
             fname = img.get("name")
             img_type = img.get("type", "")
@@ -247,18 +279,37 @@ def render_page(
       "<head>",
       '<meta charset="utf-8">',
       f"<title>Index of {html.escape(req_path)}</title>",
-      f"<style>{CSS}</style>",
-      "</head>",
-      "<body>",
-      f"<h1>Index of {build_breadcrumbs(req_path)}</h1>",
   ]
+
+  # If we find a style sheet placed in the `assets/css` directory with
+  # the filename of dir-index.css, then we will assume that the user
+  # wishes to overwrite the inline CSS default that is included in this 
+  # file
+  if os.path.exists(CSS_ABS_PATH):
+      out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_FILE)}" />')
+  if os.path.exists(CSS_MAIN_PATH):
+      out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_MAIN)}" />')
+  else:
+      # inline CSS that is present as a string in this file
+      out.append(f"<style>{CSS}</style>")
+
+  out.append(
+      "</head>"
+      "<body>"
+      f"<h1>Index of {build_breadcrumbs(req_path)}</h1>"
+  )
 
   if sig_status:
     css_cls, msg = sig_status
     out.append(f'<div class="sig-box {css_cls}">{msg}</div>')
 
+  # !! Use this label for arch image
+  target_label = "bcm53xx/generic"
+
   if images:
     out.append("<h2>Image Files</h2>")
+    out.append(f"<p>These are the image files for the {target_label} target. Check that the sha256sum of the file you downloaded matches the sha256sum below.")
+    out.append("fShortened image file names below have the same prefix: openwrt-25.12.6-bcm53xx-generic-...</p>")
     out.append(
         '<p class="note">Shortened image file names below have the same prefix:'
         f" <strong>{html.escape(prefix)}...</strong></p>"
@@ -282,7 +333,7 @@ def render_page(
             else "-"
         )
         dev_cells = (
-            f'<td class="device">{html.escape(dev_name)}</td><td>{badge}</td>'
+            f'<td class="n device">{html.escape(dev_name)}</td><td>{badge}</td>'
         )
       else:
         dev_cells = ""
@@ -295,6 +346,7 @@ def render_page(
     out.append("</tbody></table>")
 
   out.append("<h2>Supplementary Files</h2>")
+  out.append("<p>These are supplementary resources for the bcm53xx/generic target. They include build tools, the imagebuilder, sha256sum, GPG signature file, and other useful files.</p>")
   out.append(
       "<table><thead><tr>"
       "<th>Filename</th><th>sha256sum</th><th>File Size</th><th>Date</th>"
@@ -317,7 +369,9 @@ def render_page(
         f'<td class="mono">{sha}</td><td>{size}</td><td>{mtime}</td></tr>'
     )
 
-  out.append("</tbody></table></body></html>")
+  out.append(f"</tbody></table>")
+  out.append(f"<footer>Made with <span class='icon-heart pink'>love</span> by Jeffrey Carpenter</footer>")
+  out.append(f"</body></html>")
   return "\n".join(out).encode("utf-8")
 
 
@@ -329,7 +383,7 @@ def application(environ, start_response):
 
   rel_path = req_path.lstrip("/")
   target_dir = os.path.realpath(os.path.join(WEB_ROOT, rel_path))
-
+  print(f"DEBUG: target_dir={target_dir}")
   if not target_dir.startswith(os.path.realpath(WEB_ROOT)) or not os.path.isdir(
       target_dir
   ):
@@ -354,7 +408,9 @@ def application(environ, start_response):
 
     checksums = parse_sha256sums(target_dir)
     profiles = parse_profiles(target_dir)
+    print(f"DEBUG: profiles exists from dir={target_dir}")
     sig_status = verify_openssl_signature(target_dir)
+    print(f"DEBUG: signatures={sig_status} from dir={target_dir}")
     body = render_page(req_path, entries, checksums, profiles, sig_status)
 
     if len(PAGE_CACHE) >= MAX_CACHE_ENTRIES:
