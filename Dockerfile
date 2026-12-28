@@ -10,7 +10,7 @@ RUN apt-get update && \
         nginx \
         openssl \
         python3-gunicorn \
-    mkdir -p /var/cache/nginx/dir_index && \
+    && mkdir -p /var/cache/nginx/dir_index && \
     chown -R www-data:www-data /var/cache/nginx && \
     rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default
 
@@ -28,4 +28,5 @@ COPY dir-index.py /opt/dir-index.py
 EXPOSE 80
 
 CMD ["sh", "-c", "gunicorn --workers 2 --bind unix:/run/dir-index.sock --umask 0007 --group www-data dir-index:application & exec nginx -g 'daemon off;'"]
+#CMD ["sh", "-c", "gunicorn --workers 2 --bind unix:/run/dir-index.sock --umask 0007 --group www-data --reload --reload-engine=poll dir-index:application & exec nginx -g 'daemon off;'"]
 
