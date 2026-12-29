@@ -47,6 +47,7 @@ PKG_CHECKSUMS_PATH = os.environ.get(
 CSS_ABS_PATH = "/srv/www/openwrt/www/assets/css/dir-index.css"
 CSS_MAIN_PATH = "/srv/www/nomlib/www/assets/css/main.css"
 CSS_INLINE_FILE = "/assets/css/dir-index.css"
+CSS_INLINE_STYLE = "/assets/css/style.css"
 CSS_INLINE_MAIN = "https://nomlib.479831.xyz/assets/css/main.css"
 
 PAGE_CACHE: OrderedDict[tuple[str, float], bytes] = OrderedDict()
@@ -333,8 +334,12 @@ def render_page(
     has_main_css = os.path.isfile(CSS_MAIN_PATH)
     if has_dir_css:
         out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_FILE)}" />')
+    # heart icon
     if has_main_css:
         out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_MAIN)}" />')
+    # /style.css from downloads.openwrt.org/
+    out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_STYLE)}" />')
+    # default inline CSS (this file)
     if not (has_dir_css or has_main_css):
         out.append(f"<style>{DEFAULT_CSS}</style>")
 
@@ -364,8 +369,8 @@ def render_page(
         device_col = "<th>Device</th><th>Type</th>" if has_profiles else ""
         out.append(
             f"<table><thead><tr>{device_col}"
-            "<th>Image for your Device</th><th>sha256sums</th><th>File "
-            "Size</th><th>Date</th></tr></thead><tbody>"
+            "<th>Image for your Device</th><th class='sh'>sha256sums</th><th class='n'>File "
+            "Size</th><th class='d'>Date</th></tr></thead><tbody>"
         )
         for item, short_name in images:
             fname = item["name"]
@@ -387,7 +392,7 @@ def render_page(
 
             out.append(
                 f"<tr>{dev_cells}"
-                f'<td><a href="{quote(fname)}">{html.escape(short_name)}</a></td>'
+                f'<td class="n"><a href="{quote(fname)}">{html.escape(short_name)}</a></td>'
                 f'<td class="mono">{sha}</td><td>{size}</td><td>{mtime}</td></tr>'
             )
         out.append("</tbody></table>")
@@ -399,8 +404,8 @@ def render_page(
         "and other useful files.</p>"
     )
     out.append(
-        "<table><thead><tr>"
-        "<th>Filename</th><th>sha256sums</th><th>File Size</th><th>Date</th>"
+        "<table><thead><tr class='n'>"
+        "<th class='s'>Filename</th><th class='sh'>sha256sums</th><th class='n'>File Size</th><th class='d'>Date</th>"
         "</tr></thead><tbody>"
     )
 
@@ -417,14 +422,15 @@ def render_page(
         mtime = format_date(item.get("mtime", ""))
         out.append(
             f'<tr><td><a href="{href}">{html.escape(display)}</a></td>'
-            f'<td class="mono">{sha}</td><td>{size}</td><td>{mtime}</td></tr>'
+            f'<td class="mono sh">{sha}</td><td class="n">{size}</td><td class="d">{mtime}</td></tr>'
         )
 
-    out.extend([
-        "</tbody></table>",
-        "<footer>Made with <span class='icon-heart pink'>love</span> by Jeffrey Carpenter</footer>",
-        "</body></html>",
-    ])
+    out.append("</tbody></table>")
+    out.append("<footer>")
+    out.append("<p>Made with <span class='icon-heart pink'>love</span> by Jeffrey Carpenter</p>")
+    out.append("<p>Inspired by OpenWRT's <span class='mono bg-grey'>dir-index.cgi</span> script authored by <a href='https://github.com/richb-hanover/LEDE_Download_Index_Page.git' target='_blank'>richb-hanover</a></p>")
+    out.append("</footer>")
+    out.append("</body></html>")
     return "\n".join(out).encode("utf-8")
 
 
