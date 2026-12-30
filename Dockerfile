@@ -2,8 +2,9 @@
 
 FROM debian:13-slim
 
-ENV \
-  DIR_INDEX_DEBUG=1
+# Enable for verbose debugging logs from dir-index.py
+#ENV \
+#  DIR_INDEX_DEBUG=1
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
