@@ -16,14 +16,14 @@ author: ["Jeffrey Carpenter", "jeff@479831.xyz"]
 # This step is optional only if the network already exists
 docker network create nginx-proxy
 # compile our Dockerfile into a container that we can run
-compose build
-# Run the container!
-compose up -d
+make # recreate is the default target
+# usage info
+make help
 ```
 
 ```shell
 # Check for errors
-compose logs
+make logs
 ```
 
 ```shell
