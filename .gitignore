@@ -9,7 +9,8 @@ build/
 tmp/
 
 # bind mounts
-mounts/
+!mounts/config
+!mounts/scripts
 
 # app environment
 .env

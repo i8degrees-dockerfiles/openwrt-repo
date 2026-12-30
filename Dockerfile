@@ -7,15 +7,22 @@ ENV \
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
+        adduser \
         curl \
+        findutils \
         gunicorn \
+        htop \
+        jq \
         lsof \
-        nginx \
+        moreutils \
         openssl \
+        procps \
         python3-gunicorn \
-    && mkdir -p /var/cache/nginx/dir_index && \
-    chown -R www-data:www-data /var/cache/nginx && \
-    rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default
+        socat \
+        yq \
+    && rm -rf /var/lib/apt/lists/* \
+    && addgroup --gid 101 nginx \
+    && adduser --verbose --disabled-password --shell /usr/sbin/nologin --home /var/www --gid 33 --uid 101 nginx
 
 # Import OpenWrt release signing keys into a standalone gpgv keyring
 # (You can alternatively COPY local openwrt-keys.asc /tmp/ and run gpg --dearmor)
@@ -24,12 +31,9 @@ RUN apt-get update && \
 #  --recv-keys 0x54CC74307A2C6DC9 0xCD84BCED626471F1 0x88CA59E88F681580 && \
 #rm -rf /root/.gnupg
 
+USER nginx
 WORKDIR /opt
-COPY openwrt-repo.conf /etc/nginx/conf.d/openwrt-repo.conf
-COPY dir-index.py /opt/dir-index.py
 
-EXPOSE 80
-
-CMD ["sh", "-c", "gunicorn --workers 2 --bind unix:/run/dir-index.sock --umask 0007 --group www-data dir-index:application & exec nginx -g 'daemon off;'"]
+CMD ["sh", "-c", "gunicorn --workers 2 --bind unix:/run/dir-index/dir-index.sock --umask 0007 --group www-data dir-index:application"]
 #CMD ["sh", "-c", "gunicorn --workers 2 --bind unix:/run/dir-index.sock --umask 0007 --group www-data --reload --reload-engine=poll dir-index:application & exec nginx -g 'daemon off;'"]
 

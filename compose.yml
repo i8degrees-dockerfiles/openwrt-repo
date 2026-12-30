@@ -6,24 +6,62 @@ networks:
     attachable: true
     external: true
 
+volumes:
+  dir-index-cache:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=25M,uid=33,gid=33,mode=0755
+  dir-index-socket:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=4K,uid=101,gid=33,mode=1770
+
 services:
-  openwrt-repo:
+
+  gunicorn-app-socket:
     build: .
-    container_name: openwrt-repo-1
+    container_name: openwrt-repo-gunicorn-app-socket-1
     restart: unless-stopped
     #command: ["/bin/bash"]
     tty: true
     networks:
       - nginx-proxy
-    ports:
-      - "127.0.0.1:8099:80"
-    env_file:
-      - ".env"
     volumes:
-      #- ./dir-index.py:/opt/dir-index.py:ro
+      - dir-index-socket:/run/dir-index:rw
       - /etc/localtime:/etc/localtime:ro
       - /etc/ssl/certs:/etc/ssl/certs:ro
-      - /srv/www:/srv/www:ro
-    tmpfs:
-      - /var/cache/nginx:uid=33,gid=33,mode=0755
+      - /srv/www/openwrt/www:/srv/www/openwrt/www:ro
+      - ./mounts/scripts/dir-index.py:/opt/dir-index.py:ro
+    environment:
+      - "TZ=America/Chicago"
+      - "LC_TIME=C.UTF-8"
+
+  nginx:
+    image: nginx:1.31.11-trixie
+    container_name: openwrt-repo-nginx-1
+    restart: unless-stopped
+    #command: ["/bin/bash"]
+    tty: true
+    ports:
+      - "127.0.0.1:8099:80"
+    networks:
+      - nginx-proxy
+    volumes:
+      - dir-index-socket:/run/dir-index
+      - dir-index-cache:/var/cache/nginx:rw
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/ssl/certs:/etc/ssl/certs:ro
+      - /srv/www/openwrt/www:/srv/www/openwrt/www:ro
+      - ./mounts/config/openwrt-repo.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./mounts/scripts/40-usergroup.sh:/docker-entrypoint.d/40-usergroup.sh:ro
+    environment:
+      - "TZ=America/Chicago"
+      - "LC_TIME=C.UTF-8"
+      - "NGINX_ENTRYPOINT_WORKER_PROCESSES_AUTOTUNE=1"
+    depends_on:
+      - gunicorn-app-socket
 
