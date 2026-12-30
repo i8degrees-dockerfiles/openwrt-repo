@@ -5,7 +5,7 @@
 #
 # SEE ALSO
 # 1. Dockerfile
-# 2. openwrt.conf
+# 2. openwrt-repo.conf
 # 3. compose.yml
 #
 # Inspired by the firmware page rendering at https://downloads.openwrt.org/releases/25.12.6/targets/bcm53xx/generic/

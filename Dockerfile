@@ -33,7 +33,5 @@ RUN apt-get update && \
 
 USER nginx
 WORKDIR /opt
-
 CMD ["sh", "-c", "gunicorn --workers 2 --bind unix:/run/dir-index/dir-index.sock --umask 0007 --group www-data dir-index:application"]
-#CMD ["sh", "-c", "gunicorn --workers 2 --bind unix:/run/dir-index.sock --umask 0007 --group www-data --reload --reload-engine=poll dir-index:application & exec nginx -g 'daemon off;'"]
 
