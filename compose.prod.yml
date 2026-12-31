@@ -1,0 +1,10 @@
+
+services:
+  gunicorn-app-socket:
+    build:
+      target: runtime
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+

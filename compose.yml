@@ -23,10 +23,10 @@ volumes:
 services:
 
   gunicorn-app-socket:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.gunicorn
     container_name: openwrt-repo-gunicorn-app-socket-1
-    restart: unless-stopped
-    #command: ["/bin/bash"]
     tty: true
     networks:
       - nginx-proxy
@@ -42,9 +42,8 @@ services:
 
   nginx:
     image: nginx:1.31.11-trixie
-    container_name: openwrt-repo-nginx-1
     restart: unless-stopped
-    #command: ["/bin/bash"]
+    container_name: openwrt-repo-nginx-1
     tty: true
     ports:
       - "127.0.0.1:8099:80"

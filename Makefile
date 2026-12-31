@@ -6,6 +6,9 @@ GUNICORN_REPOSITORY	:= openwrt-repo-gunicorn-app-socket-1
 
 GLOBAL_DOCKER_OPTS	:= --progress=plain
 
+COMPOSE_BASE_FILE=$(CURDIR)/compose.yml
+COMPOSE_PROD_FILE=$(CURDIR)/compose.prod.yml
+
 all: recreate
 
 help:
@@ -13,7 +16,7 @@ help:
 	@echo
 	@echo "Targets:"
 	@echo "  help, recreate (*), build, up, down, restart, logs"
-	@echo "  shell_nginx, shell_gunicorn"
+	@echo "  shell_nginx, shell_gunicorn, production"
 	@echo
 	@echo "* signifies the default build target"
 	@echo
@@ -28,6 +31,7 @@ help:
 	@echo "  logs             Print the current logs from both containers"
 	@echo "  shell_nginx      Enter the console of the nginx service container."
 	@echo "  shell_gunicorn   Enter the console of the gunicorn service container."
+	@echo "  production       Build the production variant of the service containers."
 	@echo
 recreate:
 	make down build up; sleep 2s && make logs
@@ -45,4 +49,6 @@ shell_nginx:
 	docker exec -it $(NGINX_REPOSITORY) /bin/bash
 shell_gunicorn:
 	docker exec -it $(GUNICORN_REPOSITORY) /bin/bash
+production:
+	docker compose -f $(COMPOSE_BASE_FILE) -f $(COMPOSE_PROD_FILE) up -d --build
 

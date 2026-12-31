@@ -1,0 +1,20 @@
+# .dockerignore:jeff
+#
+
+# temporary project files
+*.bck
+*.bak
+build/
+dist*
+tmp/
+
+.git
+.env*
+Dockerfile*
+compose.*.yml
+compose.*.yaml
+
+
+# bind mounts
+mounts/
+

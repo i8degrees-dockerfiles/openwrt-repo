@@ -1,0 +1,9 @@
+
+services:
+  gunicorn-app-socket:
+    #command: ["/bin/bash"]
+    build:
+      target: dev
+    volumes:
+      - ./mounts/scripts/dir-index.py:/opt/dir-index.py:rw
+
