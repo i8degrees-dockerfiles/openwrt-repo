@@ -292,6 +292,36 @@ def infer_target_label(req_path: str, prefix: str) -> str:
         return m.group(1).replace("-", "/")
     return req_path.strip("/") or "root"
 
+def print_head(req_path: str) -> list:
+    out = []
+    out.append(
+        "<head>\n"
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<meta charset="utf-8">\n'
+        f"<title>Index of {html.escape(req_path)}</title>\n"
+        f'<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+        f'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+        # FIXME(JEFF): Add font(s) in from dir-index.css, style.css
+        f'<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">\n'
+    )
+
+    has_dir_css = os.path.isfile(CSS_ABS_PATH)
+    has_main_css = os.path.isfile(CSS_MAIN_PATH)
+    if has_dir_css:
+        out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_FILE)}">\n')
+    # heart icon
+    if has_main_css:
+        out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_MAIN)}">\m')
+    # /style.css from downloads.openwrt.org/
+    out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_STYLE)}">\n')
+    # default inline CSS (this file)
+    if not (has_dir_css or has_main_css):
+        out.append(f"<style>{DEFAULT_CSS}</style>\n")
+
+    out.append("</head>\n")
+
+    return "\n".join(out)
+
 def print_header() -> list:
     out = []
     out.append(
@@ -313,6 +343,22 @@ def print_header() -> list:
         f'</div>\n'
         f'</header>\n'
     )
+    return "\n".join(out)
+
+def print_body(req_path) -> list:
+    out = []
+    out.append(
+        "<body>\n"
+    )
+    return "\n".join(out)
+
+def print_footer() -> list:
+    out = []
+    out.append("<footer>\n")
+    out.append('<p>Made with <span class="icon-heart pink">love</span> by Jeffrey Carpenter</p>\n')
+    out.append('<p>The script that generates this page lives at <a href="https://github.com/i8degrees-dockerfiles/openwrt-repo.git" target="_blank">openwrt-repo.git</a></p>\n')
+    out.append('<p>Inspired by OpenWRT\'s <code>dir-index.cgi</code> script authored by <a href="https://github.com/richb-hanover/LEDE_Download_Index_Page.git" target="_blank">richb-hanover</a></p>\n')
+    out.append("</footer>\n")
     return "\n".join(out)
 
 def render_page(
@@ -348,36 +394,13 @@ def render_page(
     )
 
     out = [
-        "<!DOCTYPE html>",
-        '<html lang="en">',
-        "<head>",
-        '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        '<meta charset="utf-8">',
-        f"<title>Index of {html.escape(req_path)}</title>",
-        f'<link rel="preconnect" href="https://fonts.googleapis.com">',
-        f'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-        # FIXME(JEFF): Add font(s) in from dir-index.css, style.css
-        f'<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">'
-    ]
-    has_dir_css = os.path.isfile(CSS_ABS_PATH)
-    has_main_css = os.path.isfile(CSS_MAIN_PATH)
-    if has_dir_css:
-        out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_FILE)}">')
-    # heart icon
-    if has_main_css:
-        out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_MAIN)}">')
-    # /style.css from downloads.openwrt.org/
-    out.append(f'<link rel="stylesheet" href="{html.escape(CSS_INLINE_STYLE)}">')
-    # default inline CSS (this file)
-    if not (has_dir_css or has_main_css):
-        out.append(f"<style>{DEFAULT_CSS}</style>")
-
-    out.append(
-        "</head>\n"
-        "<body>\n"
+        "<!DOCTYPE html>\n",
+        '<html lang="en">\n',
+        f'{print_head(req_path)}',
+        f'{print_body(req_path)}',
         f"<h1>Index of {build_breadcrumbs(req_path)}</h1>\n"
         f'{print_header()}\n'
-    )
+    ]
 
     if sig_status:
         css_cls, msg = sig_status
@@ -456,14 +479,9 @@ def render_page(
         )
 
     out.append("</tbody></table>")
-    out.append("<footer>")
-    out.append('<p>Made with <span class="icon-heart pink">love</span> by Jeffrey Carpenter</p>')
-    out.append('<p>The script that generates this page lives at <a href="https://github.com/i8degrees-dockerfiles/openwrt-repo.git" target="_blank">openwrt-repo.git</a></p>')
-    out.append('<p>Inspired by OpenWRT\'s <code>dir-index.cgi</code> script authored by <a href="https://github.com/richb-hanover/LEDE_Download_Index_Page.git" target="_blank">richb-hanover</a></p>')
-    out.append("</footer>")
+    out.append(f'{print_footer()}')
     out.append("</body></html>")
     return "\n".join(out).encode("utf-8")
-
 
 def _cache_get(key: tuple[str, float]) -> bytes | None:
     val = PAGE_CACHE.get(key)
