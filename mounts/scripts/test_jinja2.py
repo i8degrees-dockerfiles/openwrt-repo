@@ -12,10 +12,8 @@ env = Environment(
 )
 template = env.get_template("index.html")
 
-
 def application(environ):
     req_path = environ.get("PATH_INFO", "/")
-    
     entries = []
     html = template.render(path=req_path, entries=entries).encode("utf-8")
     return [html]

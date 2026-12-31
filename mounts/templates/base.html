@@ -10,14 +10,10 @@
   </style>
 </head>
 <body>
-  {% extends "header.html" %}
-  {% block content %}
-
+  {% include "header.html" %}
   <h1>Index of {{ path }}</h1>
   {% block content %}{% endblock %}
-
-  {% extends "footer.html" %}
-  {% block content %}
+  {% include "footer.html" %}
 </body>
 </html>
 
