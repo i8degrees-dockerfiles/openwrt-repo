@@ -302,6 +302,14 @@ def print_header() -> list:
         f'<img src="{HTML_LOGO_ASSET_PATH}" alt="Logo">\n'
         f'<div style="flex-grow: 1; text-align: left;">\n'
         f'<h1>Download OpenWrt Firmware</h1>\n'
+        f'<section>\n'
+        f'<p class="note">\n'
+        f'This is not an official OpenWRT mirror, nor is it afilliated with\n'
+        f'the OpenWRT project in any way. This index supplies firmware images\n'
+        f'with the following patchsets applied: <a href="" target="_blank">bcm53xx-performance-kit</a>\n'
+        f'and XXX.\n'
+        f'</p>\n'
+        f'</section>\n'
         f'</div>\n'
         f'</div>\n'
         f'</header>\n'
@@ -350,9 +358,8 @@ def render_page(
         f'<link rel="preconnect" href="https://fonts.googleapis.com">',
         f'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
         # FIXME(JEFF): Add font(s) in from dir-index.css, style.css
-        f'<!--<link href="https://fonts.googleapis.com/css2?family= rel="stylesheet">-->',
+        f'<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">'
     ]
-
     has_dir_css = os.path.isfile(CSS_ABS_PATH)
     has_main_css = os.path.isfile(CSS_MAIN_PATH)
     if has_dir_css:
