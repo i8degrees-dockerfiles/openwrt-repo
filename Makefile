@@ -50,7 +50,7 @@ shell_nginx:
 shell_gunicorn:
 	docker exec -it $(GUNICORN_REPOSITORY) /bin/bash
 production:
-	docker compose -f $(COMPOSE_BASE_FILE) \
+	docker compose $(GLOBAL_DOCKER_OPTS) -f $(COMPOSE_BASE_FILE) \
 		-f $(COMPOSE_PROD_FILE) \
-	up -d $(GLOBAL_DOCKER_OPTS) --build
+	up -d --build
 
