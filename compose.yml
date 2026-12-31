@@ -35,7 +35,9 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /etc/ssl/certs:/etc/ssl/certs:ro
       - /srv/www/openwrt/www:/srv/www/openwrt/www:ro
+      - ./mounts/templates:/opt/templates:ro
       - ./mounts/scripts/dir-index.py:/opt/dir-index.py:ro
+      - ./mounts/scripts/test_jinja2.py:/opt/test_jina2.py:ro
     environment:
       - "TZ=America/Chicago"
       - "LC_TIME=C.UTF-8"
