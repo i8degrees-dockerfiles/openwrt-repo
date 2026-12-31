@@ -5,5 +5,7 @@ services:
     build:
       target: dev
     volumes:
+      - ./test_jinja2.py:/opt/test_jinja2.py:rw
+      - ./mounts/templates:/opt/templates:rw
       - ./mounts/scripts/dir-index.py:/opt/dir-index.py:rw
 

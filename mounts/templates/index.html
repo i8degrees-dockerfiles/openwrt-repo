@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+{% block content %}
+<table>
+  <thead>
+    <tr><th>Name</th><th>Size</th><th>Modified</th></tr>
+  </thead>
+  <tbody>
+    {% if path != "/" %}
+    <tr><td><a href="../">../</a></td><td>-</td><td>-</td></tr>
+    {% endif %}
+    {% for entry in entries %}
+    <tr>
+      <td><a href="{{ entry.href }}">{{ entry.name }}</a></td>
+      <td>{{ entry.size | filesizeformat if not entry.is_dir else "-" }}</td>
+      <td>{{ entry.mtime }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+

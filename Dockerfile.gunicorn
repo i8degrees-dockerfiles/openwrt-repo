@@ -11,6 +11,7 @@ RUN apt-get update && \
         gunicorn \
         openssl \
         python3-gunicorn \
+        python3-jinja2 \
     && rm -rf /var/lib/apt/lists/* \
     && addgroup --gid 101 nginx \
     && adduser --verbose --disabled-password --shell /usr/sbin/nologin --home /srv/www --gid 33 --uid 101 nginx
