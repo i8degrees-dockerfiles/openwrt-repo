@@ -9,18 +9,18 @@ GLOBAL_DOCKER_OPTS	:= --progress=plain
 COMPOSE_BASE_FILE=$(CURDIR)/compose.yml
 COMPOSE_PROD_FILE=$(CURDIR)/compose.prod.yml
 
-all: recreate
+all: dev
 
 help:
 	@echo "$(PROJECT_NAME) usage"
 	@echo
 	@echo "Targets:"
-	@echo "  help, recreate (*), build, up, down, restart, logs"
+	@echo "  help, dev (*), build, up, down, restart, logs"
 	@echo "  shell_nginx, shell_gunicorn, production"
 	@echo
 	@echo "* signifies the default build target"
 	@echo
-	@echo "  recreate         Run the full development workflow of taking the"
+	@echo "  dev              Run the full development workflow of taking the"
 	@echo "                   containers down, bring them back up and then"
 	@echo "                   printing the logs of the two services"
 	@echo
@@ -33,7 +33,7 @@ help:
 	@echo "  shell_gunicorn   Enter the console of the gunicorn service container."
 	@echo "  production       Build the production variant of the service containers."
 	@echo
-recreate:
+dev:
 	make down build up; sleep 2s && make logs
 build:
 	docker compose $(GLOBAL_DOCKER_OPTS) build
@@ -50,5 +50,7 @@ shell_nginx:
 shell_gunicorn:
 	docker exec -it $(GUNICORN_REPOSITORY) /bin/bash
 production:
-	docker compose -f $(COMPOSE_BASE_FILE) -f $(COMPOSE_PROD_FILE) up -d --build
+	docker compose -f $(COMPOSE_BASE_FILE) \
+		-f $(COMPOSE_PROD_FILE) \
+	up -d $(GLOBAL_DOCKER_OPTS) --build
 
