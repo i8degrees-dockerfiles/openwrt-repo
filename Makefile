@@ -31,7 +31,9 @@ help:
 	@echo "  logs             Print the current logs from both containers"
 	@echo "  shell_nginx      Enter the console of the nginx service container."
 	@echo "  shell_gunicorn   Enter the console of the gunicorn service container."
-	@echo "  production       Build the production variant of the service containers."
+	@echo
+	@echo "  production       Build and raise the production variant of the "
+	@echo "                   service containers."
 	@echo
 dev:
 	make down build up; sleep 2s && make logs
@@ -50,7 +52,8 @@ shell_nginx:
 shell_gunicorn:
 	docker exec -it $(GUNICORN_REPOSITORY) /bin/bash
 production:
-	docker compose $(GLOBAL_DOCKER_OPTS) -f $(COMPOSE_BASE_FILE) \
+	docker compose down \
+	&& docker compose $(GLOBAL_DOCKER_OPTS) -f $(COMPOSE_BASE_FILE) \
 		-f $(COMPOSE_PROD_FILE) \
-	up -d --build
+	up -d --build --remove-orphans
 
