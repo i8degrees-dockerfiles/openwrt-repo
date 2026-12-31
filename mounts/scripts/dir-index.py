@@ -51,7 +51,7 @@ CSS_INLINE_FILE = "/assets/css/dir-index.css"
 CSS_INLINE_STYLE = "/assets/css/style.css"
 CSS_INLINE_MAIN = "https://nomlib.479831.xyz/assets/css/main.css"
 
-HTML_LOGO_ASSET_PATH = "/assets/images/openwrt-logo-white-and-dark-blue.svg"
+HTML_LOGO_ASSET_PATH = "/assets/images/openwrt-logo-white-and-light-blue.svg"
 
 PAGE_CACHE: OrderedDict[tuple[str, float], bytes] = OrderedDict()
 MAX_CACHE_ENTRIES = 256
@@ -458,8 +458,9 @@ def render_page(
 
     out.append("</tbody></table>")
     out.append("<footer>")
-    out.append("<p>Made with <span class='icon-heart pink'>love</span> by Jeffrey Carpenter</p>")
-    out.append("<p>Inspired by OpenWRT's <code>dir-index.cgi</code> script authored by <a href='https://github.com/richb-hanover/LEDE_Download_Index_Page.git' target='_blank'>richb-hanover</a></p>")
+    out.append('<p>Made with <span class="icon-heart pink">love</span> by Jeffrey Carpenter</p>')
+    out.append('<p>The script that generates this page lives at <a href="https://github.com/i8degrees-dockerfiles/openwrt-repo.git" target="_blank">openwrt-repo.git</a></p>')
+    out.append('<p>Inspired by OpenWRT\'s <code>dir-index.cgi</code> script authored by <a href="https://github.com/richb-hanover/LEDE_Download_Index_Page.git" target="_blank">richb-hanover</a></p>')
     out.append("</footer>")
     out.append("</body></html>")
     return "\n".join(out).encode("utf-8")
