@@ -1,10 +1,7 @@
+# syntax=docker/dockerfile:1
 # Dockerfile:jeff
 
-FROM debian:13-slim
-
-# Enable for verbose debugging logs from dir-index.py
-#ENV \
-#  DIR_INDEX_DEBUG=1
+FROM debian:13-slim AS runtime
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -12,18 +9,12 @@ RUN apt-get update && \
         curl \
         findutils \
         gunicorn \
-        htop \
-        jq \
-        lsof \
-        moreutils \
         openssl \
-        procps \
         python3-gunicorn \
-        socat \
-        yq \
     && rm -rf /var/lib/apt/lists/* \
     && addgroup --gid 101 nginx \
-    && adduser --verbose --disabled-password --shell /usr/sbin/nologin --home /var/www --gid 33 --uid 101 nginx
+    && adduser --verbose --disabled-password --shell /usr/sbin/nologin --home /srv/www --gid 33 --uid 101 nginx
+
 
 # Import OpenWrt release signing keys into a standalone gpgv keyring
 # (You can alternatively COPY local openwrt-keys.asc /tmp/ and run gpg --dearmor)
@@ -32,7 +23,29 @@ RUN apt-get update && \
 #  --recv-keys 0x54CC74307A2C6DC9 0xCD84BCED626471F1 0x88CA59E88F681580 && \
 #rm -rf /root/.gnupg
 
+#USER www-data
 USER nginx
 WORKDIR /opt
 CMD ["sh", "-c", "gunicorn --workers 2 --bind unix:/run/dir-index/dir-index.sock --umask 0007 --group www-data dir-index:application"]
+
+FROM runtime as dev
+
+# Enable for verbose debugging logs from dir-index.py
+ENV \
+  DIR_INDEX_DEBUG=1
+
+USER root
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        htop \
+        jq \
+        lsof \
+        moreutils \
+        procps \
+        socat \
+        yq \
+    && rm -rf /var/lib/apt/lists/*
+
+USER nginx
+#USER www-data
 
