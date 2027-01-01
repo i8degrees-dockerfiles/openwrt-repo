@@ -1,0 +1,42 @@
+
+<head>
+  <title>Index of {{req_path}}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{{css_user_src}}">
+  <link rel="stylesheet" href="{{css_main_src}}">
+  <link rel="stylesheet" href="{{css_style_src}}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- FIXME(JEFF): Add font(s) in from dir-index.css, style.css -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  {#
+  {% if DEFAULT_CSS %}
+  <style>
+    {{DEFAULT_CSS}}
+  </style>
+  {% endif %}
+  #}
+
+  {#
+  {% if has_dir_css %}
+    <link rel="stylesheet" href="{{css_user_src}}">
+  {% endif %}
+  <!-- heart icon -->
+  {% if has_main_css %}
+    <link rel="stylesheet" href="{{css_main_src}}">
+  {% endif %}
+
+  <!-- /style.css from downloads.openwrt.org/ -->
+  <link rel="stylesheet" href="{{css_style_src}}">
+
+  <!-- default inline CSS -->
+  <!-- {% if has_dir_css is defined else %} -->
+  <!-- if not (has_dir_css or has_main_css): -->
+  <!-- <style>{DEFAULT_CSS}</style> -->
+  #}
+</head>
+
